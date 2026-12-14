@@ -1,0 +1,30 @@
+const $=id=>document.getElementById(id);
+const algorithms={bubble:{name:"Bubble sort",complexity:"O(n²)",note:"Average and worst case",description:"Bubble sort repeatedly compares neighboring values and swaps them when they are in the wrong order. Each pass moves the largest unsorted value toward the end."},selection:{name:"Selection sort",complexity:"O(n²)",note:"All cases",description:"Selection sort scans the unsorted portion to find its smallest value, then places that value at the next open position."},insertion:{name:"Insertion sort",complexity:"O(n²)",note:"Average and worst case",description:"Insertion sort grows a sorted section one item at a time, shifting larger values right to make room for each new value."},linear:{name:"Linear search",complexity:"O(n)",note:"Worst case",description:"Linear search checks each item in order until it finds the target or reaches the end. It works even when the data is unsorted."},binary:{name:"Binary search",complexity:"O(log n)",note:"Requires sorted data",description:"Binary search checks the middle item and discards half the remaining search range each time. The array must be sorted first."}};
+let original=[],arr=[],steps=[],cursor=0,comparisons=0,running=false,timer=null,finished=false;
+function randomArray(){return Array.from({length:+$("size").value},()=>Math.floor(Math.random()*90)+8)}
+function buildSteps(){steps=[];const a=[...original],n=a.length;const add=(x,y,p,desc,done=[])=>steps.push({a:[...x],active:[y,...(p===null?[]:[p])].filter(v=>v!==undefined&&v!==null),pivot:p,desc,done:[...done],count:comparisons});
+comparisons=0;
+const type=$("algorithm").value;
+if(type==="bubble"){for(let i=0;i<n-1;i++){for(let j=0;j<n-i-1;j++){comparisons++;if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];add(a,j,j+1,"Swap "+a[j]+" and "+a[j+1]+".");}else add(a,j,j+1,"Compare "+a[j]+" and "+a[j+1]+": no swap.");}}} }
+if(type==="selection"){for(let i=0;i<n-1;i++){let min=i;for(let j=i+1;j<n;j++){comparisons++;add(a,j,min,"Compare "+a[j]+" with current minimum "+a[min]+".");if(a[j]<a[min])min=j;}if(min!==i)[a[i],a[min]]=[a[min],a[i]];add(a,i,min,"Place "+a[i]+" in its sorted position.",Array.from({length:i+1},(_,k)=>k));}}
+if(type==="insertion"){for(let i=1;i<n;i++){let key=a[i],j=i-1;while(j>=0&&a[j]>key){comparisons++;a[j+1]=a[j];add(a,j,j+1,"Shift "+a[j]+" one position to the right.");j--;}if(j>=0)comparisons++;a[j+1]=key;add(a,j+1,null,"Insert "+key+" into the sorted section.",Array.from({length:i+1},(_,k)=>k));}}
+if(type==="linear"){const target=+$("target").value;let found=false;for(let i=0;i<n;i++){comparisons++;add(a,i,null,"Check index "+i+": "+a[i]+(a[i]===target?" matches the target!":" is not the target."),a[i]===target?[i]:[]);if(a[i]===target){found=true;break;}}if(!found)add(a,null,null,"Target not found in this array.");}
+if(type==="binary"){const target=+$("target").value;a.sort((x,y)=>x-y);let l=0,r=n-1,found=false;while(l<=r){let m=Math.floor((l+r)/2);comparisons++;add(a,m,null,"Check middle value "+a[m]+".",[]);if(a[m]===target){found=true;steps[steps.length-1].done=[m];break;}if(a[m]<target)l=m+1;else r=m-1;}if(!found)add(a,null,null,"Target not found in this array.");}
+if(["bubble","selection","insertion"].includes(type))add(a,null,null,"Array sorted successfully.",Array.from({length:n},(_,i)=>i));
+if(!steps.length)add(a,null,null,"Nothing to process.");
+steps.forEach(s=>s.count=undefined);cursor=0;comparisons=0;finished=false;arr=[...original];render();$("status").textContent="Ready to explore";$("step-description").textContent="Press visualize or step to begin.";
+}
+function render(s=steps[cursor-1]){const data=s?s.a:arr;const max=Math.max(...data,1);$("bars").innerHTML=data.map((v,i)=>{let cls=s?.done.includes(i)?"done":s?.active.includes(i)?"active":"";if(s?.pivot===i)cls="pivot";return '<div class="bar-wrap"><div class="bar '+cls+'" style="height:'+Math.max(5,v/max*190)+'px"></div><span class="bar-value">'+v+'</span></div>'}).join("");$("step-count").textContent=cursor+" / "+steps.length;$("comparisons").textContent=s?.count??comparisons;$("step-description").textContent=s?.desc??"Choose an algorithm and press visualize.";$("complexity").textContent=algorithms[$("algorithm").value].complexity;$("complexity-note").textContent=algorithms[$("algorithm").value].note;}
+function step(){if(cursor>=steps.length){stop();finished=true;$("status").textContent="Complete ✓";return;}const s=steps[cursor++];comparisons=steps.slice(0,cursor).filter(x=>x.active.length>1).length;render(s);if(cursor===steps.length){$("status").textContent="Complete ✓";finished=true;stop();}}
+function stop(){running=false;if(timer)clearInterval(timer);timer=null;$("start").textContent="▶ Visualize";}
+function play(){if(running){stop();$("status").textContent="Paused";return;}if(cursor>=steps.length)buildSteps();running=true;$("start").textContent="Ⅱ Pause";$("status").textContent="Running";const delays=[1100,750,450,230,90];timer=setInterval(()=>{if(cursor>=steps.length){stop();$("status").textContent="Complete ✓";return;}step();},delays[+$("speed").value-1]);}
+function fresh(){stop();original=randomArray();arr=[...original];buildSteps();}
+$("algorithm").addEventListener("change",()=>{const t=$("algorithm").value;$("visual-title").textContent=algorithms[t].name;$("algorithm-description").textContent=algorithms[t].description;$("target-wrap").hidden=!["linear","binary"].includes(t);fresh();});
+$("size").addEventListener("input",()=>{$("size-value").textContent=$("size").value;fresh()});
+$("randomize").addEventListener("click",fresh);
+$("start").addEventListener("click",play);
+$("step").addEventListener("click",()=>{stop();if(cursor>=steps.length)buildSteps();step()});
+$("reset").addEventListener("click",()=>{stop();buildSteps();});
+$("speed").addEventListener("input",()=>{$("speed-label").textContent=["Slow","Leisurely","Normal","Fast","Turbo"][+$("speed").value-1];if(running){stop();play();}});
+$("target").addEventListener("change",()=>{if(["linear","binary"].includes($("algorithm").value))buildSteps()});
+fresh();
