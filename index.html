@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn sorting and searching algorithms through an interactive visual playground.">
+  <title>AlgoArena — Learn algorithms by seeing them</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="AlgoArena home"><span class="brand-mark">A</span> AlgoArena</a>
+    <span class="top-note">A visual playground for computer science</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">THINK · TRACE · UNDERSTAND</p>
+      <h1>Make algorithms<br><span>click into place.</span></h1>
+      <p class="intro">Watch algorithms work, one step at a time. Change the data, control the speed, and understand the logic behind every move.</p>
+    </section>
+
+    <section class="workspace" aria-label="Algorithm visualizer">
+      <div class="toolbar">
+        <label class="field">Algorithm
+          <select id="algorithm">
+            <option value="bubble">Bubble sort</option>
+            <option value="selection">Selection sort</option>
+            <option value="insertion">Insertion sort</option>
+            <option value="linear">Linear search</option>
+            <option value="binary">Binary search</option>
+          </select>
+        </label>
+        <label class="field search-field" id="target-wrap" hidden>Target
+          <input id="target" type="number" value="42" min="1" max="100">
+        </label>
+        <label class="field">Array size
+          <input id="size" type="range" min="8" max="32" value="18">
+          <output id="size-value">18</output>
+        </label>
+        <button class="button button-quiet" id="randomize">↻ New data</button>
+      </div>
+
+      <div class="visual-card">
+        <div class="visual-head">
+          <div><p class="micro-label">LIVE VISUALIZATION</p><h2 id="visual-title">Bubble sort</h2></div>
+          <span class="status" id="status">Ready to explore</span>
+        </div>
+        <div id="bars" class="bars" role="img" aria-label="Array values shown as vertical bars"></div>
+        <div class="legend"><span><i class="dot dot-active"></i> Comparing</span><span><i class="dot dot-done"></i> Sorted / found</span><span><i class="dot dot-pivot"></i> Current minimum / target</span></div>
+        <div class="controls">
+          <button class="button button-primary" id="start">▶ Visualize</button>
+          <button class="button button-quiet" id="step">Step</button>
+          <button class="button button-quiet" id="reset">Reset</button>
+          <label class="speed">Speed <input id="speed" type="range" min="1" max="5" value="3"><span id="speed-label">Normal</span></label>
+        </div>
+      </div>
+
+      <div class="insights">
+        <article class="insight-card"><p class="micro-label">CURRENT STEP</p><h3 id="step-count">0</h3><p id="step-description">Choose an algorithm and press visualize.</p></article>
+        <article class="insight-card"><p class="micro-label">OPERATIONS</p><h3 id="comparisons">0</h3><p>Comparisons performed</p></article>
+        <article class="insight-card"><p class="micro-label">TIME COMPLEXITY</p><h3 id="complexity">O(n²)</h3><p id="complexity-note">Average and worst case</p></article>
+      </div>
+    </section>
+
+    <section class="learn">
+      <div><p class="eyebrow">THE BIG IDEA</p><h2>Understand the <span>why,</span><br>not just the what.</h2></div>
+      <p id="algorithm-description">Bubble sort repeatedly compares neighboring values and swaps them when they are in the wrong order. Each pass moves the largest unsorted value toward the end.</p>
+    </section>
+    <footer>Built for curious computer science students. <span>Keep experimenting ✦</span></footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
